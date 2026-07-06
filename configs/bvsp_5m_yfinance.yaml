@@ -1,0 +1,10 @@
+market:
+  symbol: ^BVSP
+  timeframe: 5m
+  timezone: America/Sao_Paulo
+
+source:
+  name: yfinance
+  start: "2026-06-01"
+  end: "2026-07-01"
+  output: data/imported/bvsp_5m.csv

@@ -1,0 +1,9 @@
+sources:
+  yfinance:
+    enabled: true
+    default_timezone: America/Sao_Paulo
+  mt5:
+    enabled: false
+    default_timezone: America/Sao_Paulo
+  csv:
+    enabled: true

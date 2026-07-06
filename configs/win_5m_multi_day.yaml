@@ -1,0 +1,55 @@
+market:
+  symbol: WIN
+  timeframe: 5m
+  session_start: "09:00"
+  session_end: "18:00"
+  timezone: "America/Sao_Paulo"
+  point_value: 0.20
+  tick_size: 5
+  initial_balance_minutes: 60
+  level_near_threshold_points: 100
+
+session:
+  opening_minutes: 60
+  morning_end: "12:00"
+  midday_end: "14:00"
+  afternoon_end: "17:00"
+  closing_minutes: 60
+
+risk:
+  initial_capital: 100000
+  max_risk_per_trade_pct: 0.25
+  max_daily_loss_pct: 1.0
+  max_trades_per_day: 3
+  min_stop_points: 100
+  max_stop_points: 600
+  min_reward_risk: 1.5
+  min_contracts: 1
+  max_contracts: 5
+
+strategy:
+  name: price_action_checklist
+  min_signal_score: 70
+  avoid_middle_of_range: true
+  use_vwap: true
+  use_previous_day_levels: true
+  penalize_chop: true
+  prefer_trend_alignment: true
+
+backtest:
+  # Synthetic compact multi-day sample (3 sessions: range, trend up, trend down).
+  # Exists to exercise previous-day levels end-to-end, which stay None on the
+  # single-day win_5m_sample.csv. See docs/session_intelligence.md.
+  data_path: data/sample/win_5m_multi_day_sample.csv
+  commission_per_contract: 0.25
+  # Estimated slippage in points per side. The backtest charges entry and exit.
+  slippage_points: 5
+
+data_quality:
+  min_score_ok: 90
+  min_score_warn: 70
+  block_on_errors: true
+  block_on_invalid_ohlc: true
+  block_on_duplicate_timestamps: true
+  block_on_missing_required_columns: true
+  allow_low_quality_default: false
