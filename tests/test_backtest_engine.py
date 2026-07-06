@@ -26,6 +26,16 @@ def test_backtest_still_runs_on_sample() -> None:
     assert result.trades  # the single-day sample yields at least one trade
 
 
+def test_backtest_decisions_include_doctrine_setup_type() -> None:
+    result = run_backtest(load_app_config(Path("configs/win_5m_multi_day_trade.yaml")))
+
+    assert result.trades
+    assert "doctrine_setup_type" in result.trades[0]
+    assert "doctrine_compliance" in result.trades[0]
+    assert "forbidden_terms_found" in result.trades[0]
+    assert "doctrine_violations" in result.trades[0]
+
+
 def test_backtest_slippage_is_round_trip() -> None:
     pnl = _calculate_pnl(
         direction=SignalDirection.LONG,

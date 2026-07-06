@@ -170,7 +170,13 @@ Each replay run writes artifacts under `reports/runs/<run_id>/`:
 - `summary.json`: decision metrics plus trade metrics when trades exist.
 - `report.html`: a static HTML report with session metrics, recent decisions, reasons, trades, and disclaimer.
 
-Decision records include the current candle, market regime, preferred direction, checklist status, score, reasons, detected levels, risk flags, trade permission, candle number, and candles available at that point. Replay decisions are built from `frame.iloc[: index + 1]`, so future candles are not visible to the checklist or report fields.
+Decision records include the current candle, market regime, preferred direction,
+checklist status, score, reasons, detected levels, risk flags, trade permission,
+candle number, and candles available at that point. They also include the native
+doctrine fields: `doctrine_setup_type`, `doctrine_compliance`,
+`doctrine_violations`, and `forbidden_terms_found`. Replay decisions are built
+from `frame.iloc[: index + 1]`, so future candles are not visible to the
+checklist or report fields.
 
 Each record is also enriched with **no-lookahead session context**: `session_date`, `session_phase`, `session_behavior`, `range_position`, `vwap`, previous-day levels, current-day levels so far, initial balance, and `context_notes`. See [docs/session_intelligence.md](docs/session_intelligence.md) and [docs/market_context.md](docs/market_context.md).
 
@@ -232,6 +238,10 @@ tape data, and news triggers without a news pipeline.
 
 `WAIT` is a valid positive decision. If context, setup, signal candle,
 location, data quality, or risk/reward are unclear, the copilot should wait.
+The checklist now emits `doctrine_setup_type` natively while preserving the older
+`setup_type` field for compatibility. `SECOND_ENTRY` is still part of the
+doctrine vocabulary, but the checklist does not emit it until there is robust
+second-entry detection; ambiguous cases remain `WAIT` / `NO_TRADE`.
 See [docs/strategy_doctrine.md](docs/strategy_doctrine.md),
 [docs/setup_definitions.md](docs/setup_definitions.md),
 [docs/forbidden_concepts.md](docs/forbidden_concepts.md), and
@@ -252,7 +262,7 @@ The modules are separated so the checklist, risk manager, backtest engine, repla
 - Phase 0: repo, CLI, CSV data, deterministic checklist, replay, simple backtest.
 - Phase 0.5: auditable replay journal, JSONL/CSV artifacts, summary metrics, static HTML report.
 - Phase 1: better visual replay, richer metrics, multi-day trade journal workflow.
-- Phase 2: Strategy Doctrine & Compliance, plus MT5 read-only adapter and more realistic trading costs.
+- Phase 2: Strategy Doctrine & Compliance, native doctrine setup emission, plus MT5 read-only adapter and more realistic trading costs.
 - Phase 3: LLM offline evaluator only after doctrine compliance, without lookahead.
 - Phase 4: paper trading, Telegram/Discord alerts, local dashboard.
 - Phase 5: real execution only after extensive testing, feature flags, and hard risk locks.

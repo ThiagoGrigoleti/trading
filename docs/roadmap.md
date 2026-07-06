@@ -24,6 +24,8 @@
 
 - Strategy Doctrine & Compliance.
 - Closed setup vocabulary, forbidden concepts, and doctrine compliance metrics.
+- Native `doctrine_setup_type` emission from the deterministic checklist while
+  keeping legacy `setup_type` compatibility.
 - WAIT as a positive conservative decision.
 - MT5 read-only adapter.
 - HTML report export.

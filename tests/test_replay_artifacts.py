@@ -4,7 +4,10 @@ from pathlib import Path
 import pandas as pd
 
 from market_copilot.config.loader import load_app_config
+from market_copilot.core.enums import DecisionStatus, SetupType, SignalDirection
+from market_copilot.core.models import ChecklistResult
 from market_copilot.replay.player import run_replay
+from market_copilot.strategies.price_action_checklist import PriceActionChecklist
 
 
 def test_replay_creates_run_folder_with_artifacts(tmp_path):
@@ -35,6 +38,29 @@ def test_replay_decisions_include_doctrine_compliance(tmp_path):
     assert first["doctrine_setup_type"] == "NO_TRADE"
     assert "doctrine_violations" in first
     assert "forbidden_terms_found" in first
+
+
+def test_replay_prefers_native_doctrine_setup_type(tmp_path, monkeypatch):
+    config = load_app_config(Path("configs/win_5m.yaml"))
+
+    def native_result(self, frame, context=None):  # type: ignore[no-untyped-def]
+        return ChecklistResult(
+            status=DecisionStatus.VALID,
+            direction=SignalDirection.SHORT,
+            setup_type=SetupType.PULLBACK,
+            doctrine_setup_type="FAILED_BREAKOUT",
+            score=80,
+            reasons=["failed breakout returned inside range"],
+        )
+
+    monkeypatch.setattr(PriceActionChecklist, "evaluate", native_result)
+
+    result = run_replay(config, output_root=tmp_path / "runs", max_candles=8)
+
+    last = result.decisions[-1]
+    assert last["setup_type"] == "PULLBACK"
+    assert last["doctrine_setup_type"] == "FAILED_BREAKOUT"
+    assert last["doctrine_compliance"] is True
 
 
 def test_replay_does_not_use_future_candles_for_levels(tmp_path):

@@ -8,18 +8,31 @@ and [signal_quality.md](signal_quality.md). This playbook must stay inside that
 vocabulary: quality before quantity, context before candle, and WAIT whenever
 the setup is incomplete.
 
-## Future Setups
+## Doctrine Setup Types
 
 - Trend pullback: trade with a clear trend after a controlled pullback.
 - Breakout with follow-through: require a breakout and continued acceptance beyond the level.
+- Breakout pullback: test of a previously accepted breakout region.
 - Failed breakout: look for rejection after price fails to hold beyond a range edge.
-- Second entry: evaluate a second attempt after the first entry fails or stalls.
+- Second entry: supported by the doctrine, but not emitted yet without robust detection.
 - Range scalp: operate only near range extremes with strict targets.
 - Reversal after climax: wait for exhaustion, signal quality, and room to target.
+- No trade: the expected output when the setup is incomplete, unclear, in chop,
+  in the middle of the range, or outside the playbook.
 
 ## Current Checklist
 
-The current checklist estimates regime, signal-candle quality, important levels, available room, risk/reward, and whether price is stuck in the middle of a range. It intentionally prefers `WAIT` unless the setup is clear enough.
+The current checklist estimates regime, signal-candle quality, important levels,
+available room, risk/reward, and whether price is stuck in the middle of a range.
+It now emits a native `doctrine_setup_type` while preserving the older
+`setup_type` field for compatibility. It intentionally prefers `WAIT` and
+`NO_TRADE` unless the setup is clear enough.
+
+Native doctrine types currently emitted by the checklist are:
+`TREND_PULLBACK`, `BREAKOUT_WITH_FOLLOW_THROUGH`, `BREAKOUT_PULLBACK`,
+`FAILED_BREAKOUT`, `REVERSAL_AFTER_CLIMAX`, `RANGE_EXTREME_SCALP`, and
+`NO_TRADE`. `SECOND_ENTRY` remains doctrine-supported but not emitted until the
+project has a reliable first-failure/second-attempt detector.
 
 ## Session Context Adjustments
 
@@ -33,7 +46,9 @@ applies light, non-aggressive nudges on top of the base score:
   and penalize trades against the session.
 
 These only adjust the score; context never forces a trade. When behavior is
-`UNKNOWN` and the score is low, the checklist stays `WAIT`. See
+`UNKNOWN` and the score is low, the checklist stays `WAIT`. A compliance check
+runs at the checklist boundary; if a would-be `VALID` decision carries a setup
+outside the doctrine, it is downgraded and marked with `doctrine_violations`. See
 [market_context.md](market_context.md).
 
 ## Replay vs. Backtest

@@ -56,6 +56,8 @@ def render_html_report(
   <section class="cards">{cards}</section>
   <h2>Data Quality</h2>
   {_data_quality_section(summary.get("data_quality"))}
+  <h2>Strategy Doctrine</h2>
+  {_strategy_doctrine_section(summary)}
   <h2>Market Context</h2>
   {_market_context_section(summary, decisions)}
   <h2>Ultimas decisoes</h2>
@@ -91,6 +93,9 @@ def _metric_cards(summary: dict[str, Any]) -> str:
         "win_rate",
         "net_result",
         "max_drawdown",
+        "doctrine_compliance_rate",
+        "invalid_setup_rate",
+        "forbidden_terms_count",
     ]
     return "\n".join(
         f'<div class="card"><div class="label">{escape(key)}</div>'
@@ -267,6 +272,21 @@ def _data_quality_section(data_quality: object) -> str:
         rows.append(f"<tr><td>{escape(key)}</td><td>{escape(value)}</td></tr>")
     return (
         "<table><thead><tr><th>metric</th><th>value</th></tr></thead><tbody>"
+        + "\n".join(rows)
+        + "</tbody></table>"
+    )
+
+
+def _strategy_doctrine_section(summary: dict[str, Any]) -> str:
+    distribution = summary.get("doctrine_setup_distribution")
+    if not isinstance(distribution, dict):
+        return "<p class=\"muted\">Nenhuma metrica de doutrina registrada.</p>"
+    rows = [
+        f"<tr><td>{escape(setup_type)}</td><td>{escape(count)}</td></tr>"
+        for setup_type, count in distribution.items()
+    ]
+    return (
+        "<table><thead><tr><th>doctrine_setup_type</th><th>count</th></tr></thead><tbody>"
         + "\n".join(rows)
         + "</tbody></table>"
     )

@@ -39,7 +39,8 @@ def summarize_decisions(
     if data_quality is not None:
         summary["data_quality"] = data_quality
     summary.update(_trade_metrics(trade_rows))
-    summary.update(_doctrine_metrics(decisions))
+    doctrine_rows = decisions if decisions else trade_rows
+    summary.update(_doctrine_metrics(doctrine_rows))
     summary.update(_context_distributions(decisions))
     summary.update(_market_context_block(decisions))
     return summary
@@ -135,11 +136,22 @@ def _context_distributions(decisions: list[dict[str, Any]]) -> dict[str, Any]:
 def _doctrine_metrics(decisions: list[dict[str, Any]]) -> dict[str, Any]:
     if not any("doctrine_compliance" in row for row in decisions):
         return {}
+    setup_counter: Counter[str] = Counter()
+    forbidden_terms_count = 0
+    for row in decisions:
+        doctrine_setup = row.get("doctrine_setup_type")
+        if doctrine_setup is not None:
+            setup_counter[str(doctrine_setup)] += 1
+        forbidden_terms = row.get("forbidden_terms_found", [])
+        if isinstance(forbidden_terms, list):
+            forbidden_terms_count += len(forbidden_terms)
     total = len(decisions)
     if total == 0:
         return {
+            "doctrine_setup_distribution": {},
             "doctrine_compliance_rate": 0.0,
             "invalid_setup_rate": 0.0,
+            "forbidden_terms_count": 0,
         }
     compliant = sum(1 for row in decisions if bool(row.get("doctrine_compliance")))
     invalid_setup = sum(
@@ -148,8 +160,10 @@ def _doctrine_metrics(decisions: list[dict[str, Any]]) -> dict[str, Any]:
         if "setup type is outside the doctrine" in row.get("doctrine_violations", [])
     )
     return {
+        "doctrine_setup_distribution": dict(setup_counter),
         "doctrine_compliance_rate": round((compliant / total) * 100, 2),
         "invalid_setup_rate": round((invalid_setup / total) * 100, 2),
+        "forbidden_terms_count": forbidden_terms_count,
     }
 
 

@@ -114,6 +114,10 @@ class TradeDecision(BaseModel):
     status: DecisionStatus
     direction: SignalDirection = SignalDirection.NONE
     setup_type: SetupType = SetupType.NONE
+    doctrine_setup_type: str | None = None
+    doctrine_compliance: bool | None = None
+    doctrine_violations: list[str] = Field(default_factory=list)
+    forbidden_terms_found: list[str] = Field(default_factory=list)
     score: int = 0
     reasons: list[str] = Field(default_factory=list)
     idea: TradeIdea | None = None
@@ -122,6 +126,10 @@ class TradeDecision(BaseModel):
 class StrategySignal(BaseModel):
     direction: SignalDirection = SignalDirection.NONE
     setup_type: SetupType = SetupType.NONE
+    doctrine_setup_type: str | None = None
+    doctrine_compliance: bool | None = None
+    doctrine_violations: list[str] = Field(default_factory=list)
+    forbidden_terms_found: list[str] = Field(default_factory=list)
     entry: float | None = None
     stop_loss: float | None = None
     target: float | None = None
@@ -133,6 +141,10 @@ class ChecklistResult(BaseModel):
     status: DecisionStatus
     direction: SignalDirection = SignalDirection.NONE
     setup_type: SetupType = SetupType.NONE
+    doctrine_setup_type: str | None = None
+    doctrine_compliance: bool | None = None
+    doctrine_violations: list[str] = Field(default_factory=list)
+    forbidden_terms_found: list[str] = Field(default_factory=list)
     score: int = Field(ge=0, le=100)
     reasons: list[str] = Field(default_factory=list)
 

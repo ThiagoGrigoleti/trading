@@ -155,15 +155,24 @@ def _decision_record(
     }
     if context is not None:
         record.update(market_context_fields(context))
-    record["doctrine_setup_type"] = _doctrine_setup_type(record["setup_type"])
+    record["doctrine_setup_type"] = result.doctrine_setup_type or _doctrine_setup_type(
+        record["setup_type"]
+    )
     compliance_payload = dict(record)
     compliance_payload["setup_type"] = record["doctrine_setup_type"]
     compliance = check_decision_compliance(compliance_payload)
+    doctrine_compliance = (
+        result.doctrine_compliance
+        if result.doctrine_compliance is not None
+        else compliance.compliant
+    )
+    doctrine_violations = result.doctrine_violations or compliance.violations
+    forbidden_terms_found = result.forbidden_terms_found or compliance.forbidden_terms_found
     record.update(
         {
-            "doctrine_compliance": compliance.compliant,
-            "doctrine_violations": compliance.violations,
-            "forbidden_terms_found": compliance.forbidden_terms_found,
+            "doctrine_compliance": doctrine_compliance,
+            "doctrine_violations": doctrine_violations,
+            "forbidden_terms_found": forbidden_terms_found,
         }
     )
     return record

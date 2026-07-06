@@ -43,6 +43,11 @@ A decisao so pode ser:
 - WAIT
 - INVALID
 
+Cada decisao da checklist deve carregar `doctrine_setup_type`,
+`doctrine_compliance`, `doctrine_violations` e `forbidden_terms_found`. O campo
+legado `setup_type` continua existindo para consumidores antigos, mas a
+conformidade e os relatorios usam `doctrine_setup_type`.
+
 ## 4. Nucleo Al Brooks
 
 A doutrina usa price action estrutural como linguagem operacional. Ela nao tenta
@@ -110,6 +115,9 @@ WAIT deve ocorrer quando:
 - qualidade do dado e ruim;
 - o trade nao pertence ao playbook.
 
+Na pratica, WAIT deve aparecer como `doctrine_setup_type=NO_TRADE`. Isso e
+comportamento desejado, nao um erro de estrategia.
+
 ## 8. Metricas de qualidade
 
 Antes de lucro, medir:
@@ -124,6 +132,8 @@ Antes de lucro, medir:
 - wait_rate
 - valid_signal_rate
 - setup_distribution
+- doctrine_setup_distribution
+- forbidden_terms_count
 
 Depois, e so depois:
 

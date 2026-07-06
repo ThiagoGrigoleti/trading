@@ -3,6 +3,11 @@
 O bot so pode usar os setup types listados aqui. Qualquer coisa fora desta lista
 deve virar NO_TRADE ou falhar na compliance.
 
+A checklist emite `doctrine_setup_type` nativamente usando estes nomes. O campo
+legado `setup_type` continua existindo para compatibilidade com CSVs, JSONL e
+testes antigos; por exemplo, `setup_type=BREAKOUT` pode aparecer junto de
+`doctrine_setup_type=BREAKOUT_WITH_FOLLOW_THROUGH`.
+
 ## TREND_PULLBACK
 
 Descricao: trade a favor de uma tendencia clara depois de pullback controlado.
@@ -34,6 +39,10 @@ candle supports the trend; risk/reward meets minimum.
 ## SECOND_ENTRY
 
 Descricao: segunda tentativa apos um primeiro sinal ou pullback falhar.
+
+Status de implementacao: suportado pela doutrina, mas ainda nao emitido pela
+checklist. Se a segunda entrada nao for detectada de forma robusta, a decisao
+deve ficar como WAIT/NO_TRADE.
 
 Contexto necessario: tendencia clara ou extremo de range limpo.
 
