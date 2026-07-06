@@ -39,6 +39,7 @@ def summarize_decisions(
     if data_quality is not None:
         summary["data_quality"] = data_quality
     summary.update(_trade_metrics(trade_rows))
+    summary.update(_doctrine_metrics(decisions))
     summary.update(_context_distributions(decisions))
     summary.update(_market_context_block(decisions))
     return summary
@@ -128,6 +129,27 @@ def _context_distributions(decisions: list[dict[str, Any]]) -> dict[str, Any]:
         "signals_by_session_phase": dict(valid_by_phase),
         "signals_by_session_behavior": dict(valid_by_behavior),
         "dominant_session_behavior": _dominant_behavior(behavior_counter),
+    }
+
+
+def _doctrine_metrics(decisions: list[dict[str, Any]]) -> dict[str, Any]:
+    if not any("doctrine_compliance" in row for row in decisions):
+        return {}
+    total = len(decisions)
+    if total == 0:
+        return {
+            "doctrine_compliance_rate": 0.0,
+            "invalid_setup_rate": 0.0,
+        }
+    compliant = sum(1 for row in decisions if bool(row.get("doctrine_compliance")))
+    invalid_setup = sum(
+        1
+        for row in decisions
+        if "setup type is outside the doctrine" in row.get("doctrine_violations", [])
+    )
+    return {
+        "doctrine_compliance_rate": round((compliant / total) * 100, 2),
+        "invalid_setup_rate": round((invalid_setup / total) * 100, 2),
     }
 
 

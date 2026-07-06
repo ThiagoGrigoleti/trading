@@ -22,6 +22,9 @@
 
 ## Phase 2
 
+- Strategy Doctrine & Compliance.
+- Closed setup vocabulary, forbidden concepts, and doctrine compliance metrics.
+- WAIT as a positive conservative decision.
 - MT5 read-only adapter.
 - HTML report export.
 - Backtest costs with round-trip commission and per-side slippage.
@@ -30,7 +33,8 @@
 
 ## Phase 3
 
-- LLM evaluator compared against the checklist.
+- LLM Offline Evaluator only after doctrine compliance.
+- LLM evaluator compared against the checklist and doctrine contract.
 - Benchmark GPT, Claude, Gemini, DeepSeek, and Grok responses.
 - Evaluation harness with strict no-lookahead checks.
 

@@ -23,6 +23,7 @@ from market_copilot.reports.trade_journal import (
 )
 from market_copilot.risk.manager import RiskManager
 from market_copilot.strategies.price_action_checklist import PriceActionChecklist
+from market_copilot.strategy_doctrine.compliance import check_decision_compliance
 
 
 @dataclass(frozen=True)
@@ -154,7 +155,31 @@ def _decision_record(
     }
     if context is not None:
         record.update(market_context_fields(context))
+    record["doctrine_setup_type"] = _doctrine_setup_type(record["setup_type"])
+    compliance_payload = dict(record)
+    compliance_payload["setup_type"] = record["doctrine_setup_type"]
+    compliance = check_decision_compliance(compliance_payload)
+    record.update(
+        {
+            "doctrine_compliance": compliance.compliant,
+            "doctrine_violations": compliance.violations,
+            "forbidden_terms_found": compliance.forbidden_terms_found,
+        }
+    )
     return record
+
+
+def _doctrine_setup_type(setup_type: object) -> str:
+    legacy = str(setup_type)
+    if legacy == "NONE":
+        return "NO_TRADE"
+    if legacy == "PULLBACK":
+        return "TREND_PULLBACK"
+    if legacy == "BREAKOUT":
+        return "BREAKOUT_WITH_FOLLOW_THROUGH"
+    if legacy == "REVERSAL":
+        return "REVERSAL_AFTER_CLIMAX"
+    return legacy
 
 
 def _preferred_direction(regime: MarketRegime) -> SignalDirection:

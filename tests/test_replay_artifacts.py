@@ -23,6 +23,20 @@ def test_replay_creates_run_folder_with_artifacts(tmp_path):
     assert summary["total_decisions"] == 10
 
 
+def test_replay_decisions_include_doctrine_compliance(tmp_path):
+    config = load_app_config(Path("configs/win_5m.yaml"))
+
+    result = run_replay(config, output_root=tmp_path / "runs", max_candles=10)
+
+    assert result.decisions
+    first = result.decisions[0]
+    assert "doctrine_compliance" in first
+    assert first["doctrine_compliance"] is True
+    assert first["doctrine_setup_type"] == "NO_TRADE"
+    assert "doctrine_violations" in first
+    assert "forbidden_terms_found" in first
+
+
 def test_replay_does_not_use_future_candles_for_levels(tmp_path):
     csv_path = tmp_path / "future_spike.csv"
     _write_future_spike_csv(csv_path)

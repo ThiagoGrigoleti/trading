@@ -2,6 +2,12 @@
 
 This version contains only initial deterministic heuristics. It does not try to encode a full Al Brooks-style discretionary process.
 
+The authoritative doctrine lives in [strategy_doctrine.md](strategy_doctrine.md),
+[setup_definitions.md](setup_definitions.md), [forbidden_concepts.md](forbidden_concepts.md),
+and [signal_quality.md](signal_quality.md). This playbook must stay inside that
+vocabulary: quality before quantity, context before candle, and WAIT whenever
+the setup is incomplete.
+
 ## Future Setups
 
 - Trend pullback: trade with a clear trend after a controlled pullback.

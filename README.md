@@ -214,6 +214,29 @@ Sample bad datasets live in `data/sample/bad/` for manual inspection:
 duplicate timestamps and invalid OHLC are `BLOCKED`; gap, zero-volume, and
 out-of-session examples demonstrate warning-style data quality issues.
 
+## Strategy Doctrine
+
+The copilot follows a conservative price-action doctrine focused on signal
+quality, not signal quantity. The core reading is inspired by structural Al
+Brooks-style price action: context first, regime before setup, location before
+entry, and risk before profit.
+
+False breakout / Turtle Soup ideas are allowed only as a complementary
+FAILED_BREAKOUT or REVERSAL_AFTER_CLIMAX filter. They are not a second strategy
+and do not authorize fighting a strong trend without clear evidence.
+
+The doctrine explicitly bans mixing unrelated frameworks such as ICT, Smart
+Money Concepts, order blocks, fair value gaps, Wyckoff, Elliott Waves,
+Fibonacci, RSI, MACD, Bollinger Bands, Volume Profile, DOM/tape reading without
+tape data, and news triggers without a news pipeline.
+
+`WAIT` is a valid positive decision. If context, setup, signal candle,
+location, data quality, or risk/reward are unclear, the copilot should wait.
+See [docs/strategy_doctrine.md](docs/strategy_doctrine.md),
+[docs/setup_definitions.md](docs/setup_definitions.md),
+[docs/forbidden_concepts.md](docs/forbidden_concepts.md), and
+[docs/signal_quality.md](docs/signal_quality.md).
+
 ## Architecture
 
 The first flow is deliberately small:
@@ -229,8 +252,8 @@ The modules are separated so the checklist, risk manager, backtest engine, repla
 - Phase 0: repo, CLI, CSV data, deterministic checklist, replay, simple backtest.
 - Phase 0.5: auditable replay journal, JSONL/CSV artifacts, summary metrics, static HTML report.
 - Phase 1: better visual replay, richer metrics, multi-day trade journal workflow.
-- Phase 2: MT5 read-only adapter, HTML reports, more realistic trading costs.
-- Phase 3: LLM evaluator compared against the deterministic checklist, without lookahead.
+- Phase 2: Strategy Doctrine & Compliance, plus MT5 read-only adapter and more realistic trading costs.
+- Phase 3: LLM offline evaluator only after doctrine compliance, without lookahead.
 - Phase 4: paper trading, Telegram/Discord alerts, local dashboard.
 - Phase 5: real execution only after extensive testing, feature flags, and hard risk locks.
 
